@@ -1,0 +1,25 @@
+name: Offline verification
+on:
+  workflow_dispatch:
+    inputs:
+      test_ref:
+        description: Branch containing the tests to verify
+        required: true
+        default: test/accessible-badge-states
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.test_ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Record tested commit
+        run: git rev-parse HEAD
+      - name: Offline suite
+        run: python3 -B -m unittest discover -s tests -v
